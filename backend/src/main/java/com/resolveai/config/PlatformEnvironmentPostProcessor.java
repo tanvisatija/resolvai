@@ -17,7 +17,7 @@ import java.util.Map;
  * <p>Two adaptations:
  *
  * <ul>
- *   <li><b>Database URL.</b> Railway, Heroku, and Render inject {@code DATABASE_URL} as a
+ *   <li><b>Database URL.</b> Railway, Render, and Heroku inject {@code DATABASE_URL} as a
  *       {@code postgresql://user:pass@host:port/db} URI. The JDBC driver cannot read that form, so
  *       it is split into the {@code spring.datasource.*} properties here. A {@code jdbc:} URL is
  *       passed through untouched, which is what local development and Docker Compose supply.
@@ -34,8 +34,8 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
 
     private static final String PROPERTY_SOURCE_NAME = "resolveaiPlatformDefaults";
 
-    /** Present on every Railway deployment; the closest thing to a reliable platform marker. */
-    private static final String RAILWAY_MARKER = "RAILWAY_ENVIRONMENT";
+    /** Markers each platform injects; the closest thing to a reliable "am I hosted" signal. */
+    private static final String[] PLATFORM_MARKERS = {"RAILWAY_ENVIRONMENT", "RENDER"};
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
@@ -69,7 +69,7 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
     }
 
     private void applyCookieDefaults(ConfigurableEnvironment environment, Map<String, Object> defaults) {
-        if (environment.getProperty(RAILWAY_MARKER) == null) {
+        if (!isManagedPlatform(environment)) {
             return;
         }
         if (environment.getProperty("COOKIE_SECURE") == null) {
@@ -78,6 +78,16 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
         if (environment.getProperty("COOKIE_SAME_SITE") == null) {
             defaults.put("resolveai.cookie.same-site", "None");
         }
+    }
+
+    /** True when any supported platform marker is present in the environment. */
+    private boolean isManagedPlatform(ConfigurableEnvironment environment) {
+        for (String marker : PLATFORM_MARKERS) {
+            if (environment.getProperty(marker) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

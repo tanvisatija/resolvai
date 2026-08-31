@@ -100,13 +100,13 @@ cd dashboard && npm test && npm run test:e2e
 ```
 
 **Verified locally (2026-08-31):**
-- Backend: `mvn test` — 60 run, 52 passed, 8 skipped; `mvn package` succeeded
+- Backend: `mvn test` — 61 run, 53 passed, 8 skipped; `mvn package` succeeded
   - Skips are the Testcontainers integration tests, which need Docker
   - Unit coverage includes the state machine, the local AI classifier, the business-hours
     calculator (13 tests, DST and holidays included), the SLA clock (13 tests), and bulk
     operations (8 tests)
 - Dashboard: `npm test` (15 passed), `npm run typecheck/lint/build` succeeded (31 routes)
-- Notification service: `npm test` (11 passed), `npm run lint/typecheck/build` succeeded
+- Notification service: `npm test` (17 passed), `npm run lint/typecheck/build` succeeded
 - Integration tests / `docker compose up`: require Docker Desktop (not installed on this host)
 
 ## Documentation
@@ -119,6 +119,7 @@ cd dashboard && npm test && npm run test:e2e
 - [Design Tokens](docs/design-tokens.md)
 - [API Examples](docs/api-examples.md)
 - [Interview Walkthrough](docs/interview-walkthrough.md)
+- [Render Deployment](docs/render-deployment.md)
 - [Railway Deployment](docs/railway-deployment.md)
 - [AWS Deployment](docs/aws-deployment.md)
 - [Implementation Plan](PLAN.md)
@@ -126,7 +127,11 @@ cd dashboard && npm test && npm run test:e2e
 
 ## Deployment
 
-**Railway** is the supported path: [docs/railway-deployment.md](docs/railway-deployment.md) runs the
+**Render** is the simplest path: [docs/render-deployment.md](docs/render-deployment.md). The
+[`render.yaml`](render.yaml) blueprint at the repository root provisions the database, both backend
+services, the dashboard, and the shared generated secrets in a single action.
+
+**Railway** is also supported: [docs/railway-deployment.md](docs/railway-deployment.md) runs the
 whole stack — PostgreSQL, backend, notification service, and dashboard — as four services in one
 project, using the `railway.json` in each service directory. Roughly $5-20/month.
 

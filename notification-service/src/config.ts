@@ -19,8 +19,30 @@ const configSchema = z.object({
 
 export type Config = z.infer<typeof configSchema>;
 
+/**
+ * Platform service discovery hands out a bare `host:port` pair — Render's `fromService` with
+ * `property: hostport` is one such source. The config schema wants a full URL, so an address
+ * arriving without a scheme is assumed to be plain HTTP on the private network.
+ */
+function withScheme(backendUrl: string | undefined): string | undefined {
+  if (!backendUrl || backendUrl.trim() === '') {
+    return backendUrl;
+  }
+  const trimmed = backendUrl.trim();
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`;
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const parsed = configSchema.safeParse(env);
+  // The backend calls this same shared secret INTERNAL_SERVICE_TOKEN. Accepting that name as an
+  // alias lets both services read one variable from a single deployment-wide secret, rather than
+  // relying on an operator to copy the value into two differently-named settings.
+  const source: NodeJS.ProcessEnv = {
+    ...env,
+    BACKEND_SERVICE_TOKEN: env.BACKEND_SERVICE_TOKEN ?? env.INTERNAL_SERVICE_TOKEN,
+    BACKEND_URL: withScheme(env.BACKEND_URL),
+  };
+
+  const parsed = configSchema.safeParse(source);
 
   if (!parsed.success) {
     const formatted = parsed.error.issues

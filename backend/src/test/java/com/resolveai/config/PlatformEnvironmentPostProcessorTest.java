@@ -98,6 +98,16 @@ class PlatformEnvironmentPostProcessorTest {
     }
 
     @Test
+    void securesCookiesWhenRunningOnRender() {
+        MockEnvironment environment = new MockEnvironment().withProperty("RENDER", "true");
+
+        processor.postProcessEnvironment(environment, null);
+
+        assertEquals("true", environment.getProperty("resolveai.cookie.secure"));
+        assertEquals("None", environment.getProperty("resolveai.cookie.same-site"));
+    }
+
+    @Test
     void doesNotTouchCookiesOffPlatform() {
         MockEnvironment environment = new MockEnvironment();
 

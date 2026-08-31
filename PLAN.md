@@ -168,7 +168,7 @@ CLOSED → IN_PROGRESS (reopen within policy window only)
 
 | Command | Result |
 |---------|--------|
-| Backend `mvn -B test` | ✅ 60 run, 52 passed, 8 skipped (Testcontainers, no Docker) |
+| Backend `mvn -B test` | ✅ 61 run, 53 passed, 8 skipped (Testcontainers, no Docker) |
 | Backend `mvn -B -DskipTests package` | ✅ |
 | Dashboard `npm run typecheck` | ✅ |
 | Dashboard `npm run lint` | ✅ no warnings |
