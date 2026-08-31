@@ -19,38 +19,45 @@ import java.util.Map;
  * <ul>
  *   <li><b>Database URL.</b> Railway, Render, and Heroku inject {@code DATABASE_URL} as a
  *       {@code postgresql://user:pass@host:port/db} URI. The JDBC driver cannot read that form, so
- *       it is split into the {@code spring.datasource.*} properties here. A {@code jdbc:} URL is
- *       passed through untouched, which is what local development and Docker Compose supply.
+ *       it is rewritten here, along with the credentials embedded in it. A {@code jdbc:} URL is
+ *       left alone, which is what local development and Docker Compose supply.
  *   <li><b>Cookie flags.</b> A managed host terminates TLS in front of the app, so the refresh
  *       cookie must be {@code Secure}, and it is cross-site whenever the dashboard sits on a
  *       different subdomain. Detecting the platform lets those default correctly instead of
  *       silently logging users out.
  * </ul>
  *
- * <p>Anything set explicitly wins: this only contributes defaults, at lower precedence than real
- * environment variables.
+ * <p><b>On precedence.</b> This contributes the environment-variable names that {@code
+ * application.yml} interpolates ({@code DATABASE_URL}, {@code COOKIE_SECURE}, …) rather than the
+ * Spring properties they feed. It has to: {@code application.yml} binds
+ * {@code spring.datasource.url: ${DATABASE_URL:...}} explicitly, and a config-data property source
+ * outranks anything appended after it — so contributing {@code spring.datasource.url} is silently
+ * discarded. Rewriting the variable the placeholder reads is what actually takes effect, and it
+ * requires being ahead of the OS environment, hence {@code addFirst}.
+ *
+ * <p>Nothing is contributed for a value the operator has already set, so an explicit environment
+ * variable still wins despite the ordering.
  */
 public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcessor {
 
-    private static final String PROPERTY_SOURCE_NAME = "resolveaiPlatformDefaults";
+    static final String PROPERTY_SOURCE_NAME = "resolveaiPlatformDefaults";
 
     /** Markers each platform injects; the closest thing to a reliable "am I hosted" signal. */
     private static final String[] PLATFORM_MARKERS = {"RAILWAY_ENVIRONMENT", "RENDER"};
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        Map<String, Object> defaults = new HashMap<>();
+        Map<String, Object> overrides = new HashMap<>();
 
-        applyDatabaseUrl(environment, defaults);
-        applyCookieDefaults(environment, defaults);
+        applyDatabaseUrl(environment, overrides);
+        applyCookieDefaults(environment, overrides);
 
-        if (!defaults.isEmpty()) {
-            // addLast keeps real environment variables ahead of these, so an explicit setting wins.
-            environment.getPropertySources().addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, defaults));
+        if (!overrides.isEmpty()) {
+            environment.getPropertySources().addFirst(new MapPropertySource(PROPERTY_SOURCE_NAME, overrides));
         }
     }
 
-    private void applyDatabaseUrl(ConfigurableEnvironment environment, Map<String, Object> defaults) {
+    private void applyDatabaseUrl(ConfigurableEnvironment environment, Map<String, Object> overrides) {
         String databaseUrl = environment.getProperty("DATABASE_URL");
         if (databaseUrl == null || databaseUrl.isBlank() || databaseUrl.startsWith("jdbc:")) {
             return;
@@ -59,24 +66,26 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
         if (coordinates == null) {
             return;
         }
-        defaults.put("spring.datasource.url", coordinates.url());
-        if (coordinates.username() != null) {
-            defaults.put("spring.datasource.username", coordinates.username());
+        overrides.put("DATABASE_URL", coordinates.url());
+        // Credentials travel inside the URI, and the JDBC form drops them, so they are surfaced
+        // under the names application.yml reads. An explicit setting is left untouched.
+        if (coordinates.username() != null && environment.getProperty("DATABASE_USERNAME") == null) {
+            overrides.put("DATABASE_USERNAME", coordinates.username());
         }
-        if (coordinates.password() != null) {
-            defaults.put("spring.datasource.password", coordinates.password());
+        if (coordinates.password() != null && environment.getProperty("DATABASE_PASSWORD") == null) {
+            overrides.put("DATABASE_PASSWORD", coordinates.password());
         }
     }
 
-    private void applyCookieDefaults(ConfigurableEnvironment environment, Map<String, Object> defaults) {
+    private void applyCookieDefaults(ConfigurableEnvironment environment, Map<String, Object> overrides) {
         if (!isManagedPlatform(environment)) {
             return;
         }
         if (environment.getProperty("COOKIE_SECURE") == null) {
-            defaults.put("resolveai.cookie.secure", true);
+            overrides.put("COOKIE_SECURE", "true");
         }
         if (environment.getProperty("COOKIE_SAME_SITE") == null) {
-            defaults.put("resolveai.cookie.same-site", "None");
+            overrides.put("COOKIE_SAME_SITE", "None");
         }
     }
 
