@@ -1,0 +1,118 @@
+:root {
+  /* Surfaces */
+  --canvas: #F6F8FB;
+  --surface: #FFFFFF;
+  --surface-subtle: #EEF2F6;
+  --surface-elevated: #FFFFFF;
+
+  /* Text */
+  --ink: #172033;
+  --ink-muted: #667085;
+  --ink-subtle: #98A2B3;
+  --ink-inverse: #FFFFFF;
+
+  /* Brand */
+  --primary: #2457D6;
+  --primary-hover: #1D46AE;
+  --primary-subtle: #EBF0FF;
+
+  /* Semantic */
+  --teal: #167D78;
+  --teal-subtle: #E6F4F3;
+  --amber: #B7791F;
+  --amber-subtle: #FEF3E2;
+  --danger: #C73535;
+  --danger-subtle: #FEECEC;
+
+  /* Borders & Focus */
+  --border: #D9E0E8;
+  --border-strong: #B8C4D0;
+  --focus: #8CAEFF;
+  --focus-ring: 0 0 0 3px rgba(140, 174, 255, 0.45);
+
+  /* SLA States */
+  --sla-on-track: var(--teal);
+  --sla-at-risk: var(--amber);
+  --sla-breached: var(--danger);
+  --sla-paused: var(--ink-muted);
+  --sla-met: var(--teal);
+
+  /* Status Colors */
+  --status-new: #475569;
+  --status-triaged: #2457D6;
+  --status-assigned: #6366F1;
+  --status-in-progress: #2457D6;
+  --status-waiting: var(--amber);
+  --status-resolved: var(--teal);
+  --status-closed: var(--ink-muted);
+  --status-escalated: #9333EA;
+  --status-duplicate: var(--ink-subtle);
+
+  /* Priority */
+  --priority-low: var(--ink-muted);
+  --priority-medium: #2457D6;
+  --priority-high: var(--amber);
+  --priority-urgent: var(--danger);
+
+  /* Typography scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.06);
+  --shadow-md: 0 4px 12px rgba(23, 32, 51, 0.08);
+  --shadow-drawer: -4px 0 24px rgba(23, 32, 51, 0.1);
+
+  /* Motion */
+  --duration-fast: 160ms;
+  --duration-normal: 200ms;
+  --duration-slow: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 64px;
+  --topbar-height: 56px;
+  --content-max-width: 1440px;
+  --ticket-panel-width: 360px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

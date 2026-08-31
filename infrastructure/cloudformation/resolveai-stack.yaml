@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Optional ResolveAI scaffolding stack. Review costs before deploying.
+  This template intentionally requires an explicit deploy command.
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: dev
+  VpcCidr:
+    Type: String
+    Default: 10.20.0.0/16
+
+Resources:
+  ResolveAiVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: !Sub resolveai-${EnvironmentName}-vpc
+
+  BackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /resolveai/${EnvironmentName}/backend
+      RetentionInDays: 14
+
+  NotificationLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /resolveai/${EnvironmentName}/notification
+      RetentionInDays: 14
+
+  DashboardLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /resolveai/${EnvironmentName}/dashboard
+      RetentionInDays: 14
+
+  AttachmentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub resolveai-${EnvironmentName}-attachments-${AWS::AccountId}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+Outputs:
+  VpcId:
+    Value: !Ref ResolveAiVpc
+  AttachmentsBucketName:
+    Value: !Ref AttachmentsBucket
+  BackendLogGroupName:
+    Value: !Ref BackendLogGroup

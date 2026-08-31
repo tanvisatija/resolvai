@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+*.md
+.DS_Store
+Thumbs.db
+tests/
+vitest.config.*
+eslint.config.*
+.nyc_output/

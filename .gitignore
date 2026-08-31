@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+target/
+dist/
+.next/
+out/
+*.log
+.env
+.env.local
+data/
+*.iml
+.idea/
+.vscode/
+playwright-report/
+test-results/
+coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Attachments
+backend/data/

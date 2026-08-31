@@ -1,0 +1,29 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+
+resolveai:
+  jwt:
+    secret: test-secret-key-at-least-32-characters-long-for-jwt
+    access-token-expiration-minutes: 15
+    refresh-token-expiration-days: 7
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+  internal:
+    service-token: test-internal-service-token
+  ai:
+    openai:
+      enabled: false
+  attachments:
+    storage-path: ./target/test-attachments
+  ticket:
+    reopen-window-days: 14
+
+logging:
+  level:
+    com.resolveai: INFO
