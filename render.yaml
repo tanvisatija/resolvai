@@ -34,8 +34,8 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    rootDir: backend
-    # dockerfilePath and dockerContext resolve from the repository root, not from rootDir.
+    # Paths are relative to the repository root. rootDir is deliberately not set: Render resolves
+    # these against it, which produces a doubled path like dashboard/dashboard.
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /actuator/health
@@ -71,7 +71,6 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    rootDir: notification-service
     dockerfilePath: ./notification-service/Dockerfile
     dockerContext: ./notification-service
     healthCheckPath: /health
@@ -90,7 +89,6 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    rootDir: dashboard
     dockerfilePath: ./dashboard/Dockerfile
     dockerContext: ./dashboard
     healthCheckPath: /api/health
